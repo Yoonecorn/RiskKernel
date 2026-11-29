@@ -1,0 +1,41 @@
+{
+  "shape": [
+    2150
+  ],
+  "dtype": "<f8",
+  "seed": 42,
+  "generator": "CPython random.Random(seed).randrange(0, 1024), each value negated and divided by 64",
+  "reference": "Python fractions.Fraction full-sort empirical tail",
+  "cases": [
+    {
+      "confidence": "0.57",
+      "var": -7.21875,
+      "es_numerator": -53067,
+      "es_denominator": 14792
+    },
+    {
+      "confidence": "0.94",
+      "var": -1.1875,
+      "es_numerator": -2557,
+      "es_denominator": 4128
+    },
+    {
+      "confidence": "0.975",
+      "var": -0.515625,
+      "es_numerator": -3703,
+      "es_denominator": 13760
+    },
+    {
+      "confidence": "0.99",
+      "var": -0.203125,
+      "es_numerator": -309,
+      "es_denominator": 2752
+    },
+    {
+      "confidence": "0.9999",
+      "var": 0.0,
+      "es_numerator": 0,
+      "es_denominator": 1
+    }
+  ]
+}

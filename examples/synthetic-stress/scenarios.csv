@@ -1,0 +1,4 @@
+scenario,instrument_id,price_return,rationale
+Synthetic price shock,EQ_SAMPLE,-0.10,Assume the equity sleeve falls
+Synthetic price shock,RATE_SAMPLE,0.04,Assume the Treasury sleeve rises
+Synthetic price shock,CREDIT_SAMPLE,-0.03,Assume the credit sleeve falls

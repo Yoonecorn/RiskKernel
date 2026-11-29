@@ -1,0 +1,9 @@
+scenario,factor,reference,shock,rationale
+Combined selloff,equity_market_return,Fixture equity benchmark,-0.10,Assume the equity price benchmark falls 10 percent
+Combined selloff,treasury_yield_bp,Fixture parallel Treasury curve,100,Assume Treasury yields rise 100 basis points holding excess spreads fixed
+Combined selloff,credit_spread_bp,Fixture excess credit spread,150,Assume excess credit spreads widen 150 basis points holding the Treasury curve fixed
+Combined selloff,commodity_return,Fixture gold price,0.08,Assume the gold price rises 8 percent
+Reverse shocks,equity_market_return,Fixture equity benchmark,0.10,Reverse the equity benchmark price assumption
+Reverse shocks,treasury_yield_bp,Fixture parallel Treasury curve,-100,Reverse the Treasury yield change
+Reverse shocks,credit_spread_bp,Fixture excess credit spread,-150,Reverse the excess credit spread change
+Reverse shocks,commodity_return,Fixture gold price,-0.08,Reverse the gold price assumption

@@ -1,0 +1,10 @@
+cff-version: "1.2.0"
+message: "If you use RiskKernel, please cite the software using these metadata."
+title: "RiskKernel: A Unified Framework for Reproducible Portfolio Risk and Macro Stress Analysis"
+type: software
+authors:
+  - given-names: "Yoon Sing"
+    family-names: "Yap"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/Yoonecorn/RiskKernel"

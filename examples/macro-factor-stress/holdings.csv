@@ -1,0 +1,5 @@
+instrument_id,quantity,mark_price
+EQ_SAMPLE,10,100
+RATE_SAMPLE,-10,100
+CREDIT_SAMPLE,20,100
+GOLD_SAMPLE,-5,100

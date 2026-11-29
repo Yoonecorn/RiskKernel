@@ -1,0 +1,24 @@
+[package]
+name = "riskkernel-simulation"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+accelerate = []
+
+[dependencies]
+riskkernel-core = { path = "../riskkernel-core" }
+riskkernel-models = { path = "../riskkernel-models" }
+serde.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+rand_distr.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

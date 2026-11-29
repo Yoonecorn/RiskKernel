@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskKernel JSON error",
+  "type": "object",
+  "required": ["schema_version", "error"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "error": {
+      "type": "object",
+      "required": ["exit_code","message"],
+      "properties": {
+        "exit_code": {"enum": [2,3,4,5,6,7,101]},
+        "message": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "riskkernel-incremental"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+riskkernel-core = { path = "../riskkernel-core" }
+riskkernel-models = { path = "../riskkernel-models" }
+serde.workspace = true
+
+[dev-dependencies]
+proptest = { version = "=1.11.0", default-features = false, features = ["std"] }
+serde_json.workspace = true

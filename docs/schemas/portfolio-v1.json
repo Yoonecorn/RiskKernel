@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskKernel portfolio input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version","base_currency","as_of","nav"],
+  "properties": {
+    "schema_version": {"const":"1"},
+    "base_currency": {"const":"USD"},
+    "as_of": {"type":"string","format":"date","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "nav": {"type":"number","exclusiveMinimum":0},
+    "cash": {"type":["number","null"]}
+  }
+}

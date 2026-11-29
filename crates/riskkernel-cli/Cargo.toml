@@ -1,0 +1,28 @@
+[package]
+name = "riskkernel-cli"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "riskkernel"
+path = "src/main.rs"
+
+[dependencies]
+riskkernel-core = { path = "../riskkernel-core" }
+riskkernel-data = { path = "../riskkernel-data" }
+riskkernel-models = { path = "../riskkernel-models" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+riskkernel-incremental = { path = "../riskkernel-incremental" }
+riskkernel-simulation = { path = "../riskkernel-simulation" }
+
+[features]
+accelerate = ["riskkernel-simulation/accelerate"]

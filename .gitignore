@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+credentials*
+/target/
+/.cache/
+/.venv/
+__pycache__/
+.pytest_cache/
+/dist/
+/data/
+/scratch/

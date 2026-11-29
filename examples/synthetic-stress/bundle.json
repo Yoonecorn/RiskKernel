@@ -1,0 +1,12 @@
+{
+  "schema_version": "1",
+  "explicit": "scenarios.csv",
+  "historical": {
+    "episodes": "episodes.json",
+    "data": "history"
+  },
+  "factor": {
+    "scenarios": "../macro-factor-stress/factor-scenarios.csv",
+    "exposures": "../macro-factor-stress/exposures.csv"
+  }
+}

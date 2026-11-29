@@ -1,0 +1,6 @@
+sequence,date,event_type,instrument_id,delta_quantity,execution_price,fee,mark_price,cash_amount,observation_date
+1,2026-06-30,trade,A,1,9,0.25,,,
+2,2026-06-30,mark,B,,,,11,,
+3,2026-07-01,cash_flow,,,,,,5,
+4,2026-07-01,return_observation,,,,,,,2026-07-01
+5,2026-07-01,model_refresh,,,,,,,

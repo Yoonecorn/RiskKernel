@@ -1,0 +1,36 @@
+{
+  "schema_version": "1",
+  "currency": "USD",
+  "adjustment_method": "Invented adjusted closes, no distributions. The source URL is a reserved placeholder. No market observations.",
+  "prices_sha256": "7a227407a679734c1403a35403f505f3718a37096773644d0dc2614e16342d83",
+  "series": [
+    {
+      "instrument_id": "EQ_SAMPLE",
+      "source_url": "https://example.invalid/riskkernel/synthetic-history",
+      "retrieved_on": "2020-01-08",
+      "raw_sha256": "7a227407a679734c1403a35403f505f3718a37096773644d0dc2614e16342d83",
+      "raw_file": "prices.csv"
+    },
+    {
+      "instrument_id": "RATE_SAMPLE",
+      "source_url": "https://example.invalid/riskkernel/synthetic-history",
+      "retrieved_on": "2020-01-08",
+      "raw_sha256": "7a227407a679734c1403a35403f505f3718a37096773644d0dc2614e16342d83",
+      "raw_file": "prices.csv"
+    },
+    {
+      "instrument_id": "CREDIT_SAMPLE",
+      "source_url": "https://example.invalid/riskkernel/synthetic-history",
+      "retrieved_on": "2020-01-08",
+      "raw_sha256": "7a227407a679734c1403a35403f505f3718a37096773644d0dc2614e16342d83",
+      "raw_file": "prices.csv"
+    },
+    {
+      "instrument_id": "GOLD_SAMPLE",
+      "source_url": "https://example.invalid/riskkernel/synthetic-history",
+      "retrieved_on": "2020-01-08",
+      "raw_sha256": "7a227407a679734c1403a35403f505f3718a37096773644d0dc2614e16342d83",
+      "raw_file": "prices.csv"
+    }
+  ]
+}

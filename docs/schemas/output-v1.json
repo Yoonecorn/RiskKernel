@@ -1,0 +1,638 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskKernel command output v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "command",
+    "metadata",
+    "results",
+    "null_reasons",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "command": {
+      "enum": [
+        "validate",
+        "exposure",
+        "stress",
+        "risk",
+        "simulate",
+        "what-if",
+        "replay",
+        "reconcile"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "portfolio_as_of",
+        "history_end",
+        "model_revision",
+        "portfolio_revision",
+        "currency",
+        "nav",
+        "observations",
+        "horizon_days",
+        "confidence",
+        "method",
+        "estimator",
+        "mean",
+        "quantile_convention",
+        "representation",
+        "rng",
+        "inputs",
+        "build"
+      ],
+      "properties": {
+        "portfolio_as_of": {
+          "type": "string",
+          "format": "date"
+        },
+        "history_end": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "model_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "portfolio_revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "nav": {
+          "type": "number"
+        },
+        "observations": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 2
+        },
+        "horizon_days": {
+          "const": 1
+        },
+        "confidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "estimator": {
+          "enum": [
+            "sample_covariance_ddof1",
+            null
+          ]
+        },
+        "mean": {
+          "enum": [
+            "estimated",
+            "zero",
+            null
+          ]
+        },
+        "quantile_convention": {
+          "enum": [
+            "left_inverse_ecdf+integrated_es",
+            null
+          ]
+        },
+        "representation": {
+          "enum": [
+            "dense",
+            "data",
+            null
+          ]
+        },
+        "rng": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "bytes"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "build": {
+          "type": "object",
+          "required": [
+            "version",
+            "git_commit",
+            "profile"
+          ]
+        }
+      }
+    },
+    "results": {
+      "type": "object"
+    },
+    "null_reasons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "tail": {
+      "type": "object",
+      "required": [
+        "confidence",
+        "var",
+        "es",
+        "var_nav_fraction",
+        "es_nav_fraction"
+      ],
+      "properties": {
+        "confidence": {
+          "type": "string"
+        },
+        "var": {
+          "type": "number"
+        },
+        "es": {
+          "type": "number"
+        },
+        "var_nav_fraction": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "es_nav_fraction": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "exposure_values": {
+      "type": "object",
+      "required": [
+        "long",
+        "short",
+        "gross",
+        "net"
+      ],
+      "properties": {
+        "long": {
+          "type": "number"
+        },
+        "short": {
+          "type": "number"
+        },
+        "gross": {
+          "type": "number"
+        },
+        "net": {
+          "type": "number"
+        }
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "required": [
+        "dollars",
+        "nav_fractions",
+        "positions",
+        "sectors",
+        "cash",
+        "cash_inferred",
+        "concentration"
+      ],
+      "properties": {
+        "dollars": {
+          "$ref": "#/$defs/exposure_values"
+        },
+        "nav_fractions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/exposure_values"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "positions": {
+          "type": "array"
+        },
+        "sectors": {
+          "type": "object"
+        },
+        "cash": {
+          "type": "number"
+        },
+        "cash_inferred": {
+          "type": "boolean"
+        },
+        "concentration": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "required": [
+        "loss_mean",
+        "variance",
+        "volatility",
+        "annualized_volatility",
+        "nav_volatility",
+        "annualized_nav_volatility",
+        "tail",
+        "contributions"
+      ],
+      "properties": {
+        "loss_mean": {
+          "type": "number"
+        },
+        "variance": {
+          "type": "number"
+        },
+        "volatility": {
+          "type": "number"
+        },
+        "annualized_volatility": {
+          "type": "number"
+        },
+        "nav_volatility": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "annualized_nav_volatility": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tail": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tail"
+          }
+        },
+        "contributions": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "stress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario",
+        "cash_usd",
+        "portfolio_pnl_usd",
+        "positions"
+      ],
+      "properties": {
+        "scenario": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "cash_usd": {
+          "type": "number"
+        },
+        "portfolio_pnl_usd": {
+          "type": "number"
+        },
+        "positions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/stress_position"
+          }
+        }
+      }
+    },
+    "stress_position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instrument_id",
+        "position_value_usd",
+        "status",
+        "price_return",
+        "pnl_usd"
+      ],
+      "properties": {
+        "instrument_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position_value_usd": {
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "shocked",
+            "unshocked"
+          ]
+        },
+        "price_return": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -1
+        },
+        "pnl_usd": {
+          "type": "number"
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "unshocked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "price_return": {
+            "type": "null"
+          },
+          "pnl_usd": {
+            "const": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "price_return": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "required": [
+        "exposure",
+        "risk"
+      ],
+      "properties": {
+        "exposure": {
+          "$ref": "#/$defs/exposure"
+        },
+        "risk": {
+          "$ref": "#/$defs/risk"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "validate"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "required": [
+              "valid",
+              "assets",
+              "cash_inferred"
+            ],
+            "properties": {
+              "valid": {
+                "const": true
+              },
+              "assets": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "exposure"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "$ref": "#/$defs/exposure"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "stress"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "$ref": "#/$defs/stress"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "risk"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "$ref": "#/$defs/risk"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "simulate"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "required": [
+              "loss_mean",
+              "variance",
+              "volatility",
+              "minimum_loss",
+              "maximum_loss",
+              "tail",
+              "logical_memory_bytes"
+            ],
+            "properties": {
+              "tail": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/tail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "const": "what-if"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "required": [
+              "before",
+              "after",
+              "delta",
+              "after_nav",
+              "trades"
+            ],
+            "properties": {
+              "before": {
+                "$ref": "#/$defs/state"
+              },
+              "after": {
+                "$ref": "#/$defs/state"
+              },
+              "after_nav": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "command": {
+            "enum": [
+              "replay",
+              "reconcile"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "results": {
+            "required": [
+              "status",
+              "accepted",
+              "rejected",
+              "checkpoint_count",
+              "rebuilds",
+              "last_committed_sequence",
+              "max_drift",
+              "final"
+            ],
+            "properties": {
+              "status": {
+                "const": "complete"
+              },
+              "final": {
+                "$ref": "#/$defs/state"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

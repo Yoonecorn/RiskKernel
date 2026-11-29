@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskKernel JSONL replay records",
+  "type": "object",
+  "oneOf": [
+    {
+      "required": ["schema_version","status","sequence","date","nav","portfolio_revision","model_revision","risk","rebuild"],
+      "properties": {
+        "status": {"const":"committed"},
+        "schema_version": {"const":"1"},
+        "sequence": {"type":"integer","minimum":0},
+        "date": {"type":"string","format":"date"},
+        "nav": {"type":"number"}
+      }
+    },
+    {
+      "required": ["schema_version","status","sequence","error"],
+      "properties": {
+        "status": {"const":"rejected"},
+        "schema_version": {"const":"1"},
+        "sequence": {"type":["integer","null"],"minimum":0},
+        "error": {"type":"string"}
+      }
+    },
+    {
+      "required": ["status","summary"],
+      "properties": {
+        "status": {"const":"complete"},
+        "summary": {"type":"object"}
+      }
+    }
+  ]
+}

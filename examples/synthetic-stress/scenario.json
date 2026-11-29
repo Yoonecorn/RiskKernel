@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "name": "Synthetic price shock",
+  "shocks": [
+    {
+      "instrument_id": "EQ_SAMPLE",
+      "price_return": -0.1
+    },
+    {
+      "instrument_id": "RATE_SAMPLE",
+      "price_return": 0.04
+    },
+    {
+      "instrument_id": "CREDIT_SAMPLE",
+      "price_return": -0.03
+    }
+  ]
+}

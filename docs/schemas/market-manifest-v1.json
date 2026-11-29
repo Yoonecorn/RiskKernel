@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RiskKernel market manifest v1",
+  "type": "object",
+  "required": ["schema_version","return_convention","source","as_of"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version":{"const":"1"},
+    "return_convention":{"const":"simple"},
+    "source":{"type":"string","minLength":1},
+    "as_of":{"type":"string","format":"date"},
+    "adjustment_policy":{"type":["string","null"]},
+    "calendar":{"type":["string","null"]}
+  }
+}
