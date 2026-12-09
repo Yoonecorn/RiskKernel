@@ -1,0 +1,33 @@
+name: Verify RiskKernel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apple-silicon:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      UV_CACHE_DIR: ${{ github.workspace }}/.cache/uv
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Provision locked dependencies
+        run: |
+          rustup toolchain install 1.98.0 --profile minimal --component rustfmt --component clippy
+          rustup run 1.98.0 cargo fetch --locked
+          brew install uv
+          uv sync --locked
+      - name: Run release verifier
+        run: bash scripts/verify.sh
+      - name: Verify source revision in CLI metadata
+        run: |
+          target/release/riskkernel exposure --case datasets/demo --no-diagnostics |
+            uv run --offline --frozen python -c 'import json, os, sys; assert json.load(sys.stdin)["metadata"]["build"]["git_commit"] == os.environ["GITHUB_SHA"]'

@@ -19,7 +19,7 @@ RiskKernel is a unified framework for one-day portfolio risk and macro stress an
 - **Apple Command Line Tools and rustup.** The command-line tool builds with Rust **1.98.0**.
 - **CPython 3.12.** The Workbench uses Python’s standard library.
 
-You need access to this private repository. Initial setup uses the network to get the source, toolchain, and locked Rust dependencies. The examples run locally. [Step-by-step setup](docs/user-manual.md#install-on-apple-silicon-macos)
+Initial setup uses the network to clone the public repository and fetch the toolchain and locked Rust dependencies. The examples run locally. [Step-by-step setup](docs/user-manual.md#install-on-apple-silicon-macos)
 
 <a name="install-and-quick-start"></a>
 
@@ -91,4 +91,4 @@ The manuscript’s factor evaluation uses realized moves from the same trading s
 
 ## License
 
-Yoon Sing Yap developed RiskKernel independently. First-party software and documentation use the MIT License. Use the citation metadata when citing RiskKernel 1.0.0. [MIT License](LICENSE) · [Third-party components](THIRD_PARTY.md) · [CITATION.cff](CITATION.cff)
+Yoon Sing Yap developed RiskKernel independently. The first-party software and user documentation use the MIT License. The manuscript PDF and third-party market inputs are outside that grant. Public redistribution terms for the manuscript and its empirical material have not been established. Use the citation metadata when citing RiskKernel 1.0.0. [MIT License](LICENSE) · [Third-party components](THIRD_PARTY.md) · [CITATION.cff](CITATION.cff)
