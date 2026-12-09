@@ -40,6 +40,8 @@ The envelope includes command, metadata, results, null_reasons, warnings and opt
 
 Use `--case` or the corresponding `--portfolio`, `--holdings`, `--returns`, `--prices`, `--market-manifest`, `--events`, `--observations`, and `--trades` file overrides. Relative overrides resolve from the current working directory. `--hash-inputs` includes SHA-256 provenance. `--no-diagnostics` removes wall-clock fields. `--format text` gives a summary. Use JSON with JSONL replay.
 
+Named outputs and loss exports must be distinct from the inputs used by the command. `--force` permits replacing an existing output. Input paths and aliases remain protected.
+
 Model flags select `--window`, `--representation dense|data|auto`, `--mean estimated|zero`, repeatable `--confidence`, `--annualization`, and `--thin-tail-threshold`. Risk commands select Gaussian or historical tails with `--method`. Batch risk optionally omits contributions with `--contributions none`.
 
 Replay flags select `--model-update static|rolling`, `--on-invalid-event abort|skip`, a scheduled `--rebuild-every` cadence and reconciliation checkpoints with `--verify-every`. The final state is checked in both replay and reconcile. In JSONL mode, a line has status `committed` or `rejected` for an event. A successful stream ends with `{"status":"complete","summary":{...}}`. An interrupted stream lacks the completion line, and stderr gives the last committed sequence. Summary mode includes at most the first 100 rejected rows and a total count.

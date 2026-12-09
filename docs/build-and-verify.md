@@ -8,6 +8,7 @@ Install the requested Rust toolchain and components with `rustup`. Install `uv` 
 
 ```sh
 export CARGO_TARGET_DIR="$PWD/target"
+export UV_CACHE_DIR="$PWD/.cache/uv"
 rustup toolchain install 1.98.0 --profile minimal --component rustfmt --component clippy
 cargo fetch --locked
 uv sync --locked
@@ -35,7 +36,11 @@ target/release/riskkernel --version
 
 The test suite includes synthetic numerical, parsing, replay, simulation, and stress checks. The independent Python reference is a validation tool. The installed Rust executable does not need it for normal use. See [the workflow guide](workflows.md) for smoke commands. See the [manuscript PDF](RiskKernel_Manuscript.pdf) for empirical methods and results.
 
+The optional synthetic distribution campaign exports seeded samples and compares them with independent analytical distributions. Run `bash scripts/stat_campaign.sh target/stat-campaign.json` after provisioning the locked dependencies. On Apple Silicon, pass `--accelerate` before the output path to validate the Accelerate backend.
+
 Install the executable from the source tree with `cargo install --offline --locked --path crates/riskkernel-cli`. To use the Python workbench with the installed executable, pass `--riskkernel "$(command -v riskkernel)"` and keep the workbench scripts from the same release.
+
+Builds from a Git checkout record the checked-out commit in `metadata.build.git_commit`. When building from an archive with a known source revision, set `RISK_KERNEL_COMMIT` to that hexadecimal commit ID. The revision identifies the base commit of a checkout, including when it has uncommitted edits.
 
 ## Optional Apple Accelerate backend
 

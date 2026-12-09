@@ -238,6 +238,14 @@ impl Files {
     }
 
     fn provenance(&self, path: &Path) -> Result<Value> {
+        if let Some(output) = &self.output
+            && scenarios::same_destination(path, output)?
+        {
+            return Err(Error::input(format!(
+                "output cannot overwrite input {}",
+                path.display()
+            )));
+        }
         let mut file =
             File::open(path).map_err(|err| Error::io(format!("{}: {err}", path.display())))?;
         let bytes = file

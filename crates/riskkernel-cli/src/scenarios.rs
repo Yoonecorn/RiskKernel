@@ -236,6 +236,23 @@ pub(super) fn same_destination(first: &Path, second: &Path) -> Result<bool> {
             .canonicalize()?
             .join(path.file_name().unwrap_or_default()))
     }
-    Ok(absolute(first).map_err(|err| Error::io(err.to_string()))?
-        == absolute(second).map_err(|err| Error::io(err.to_string()))?)
+    if absolute(first).map_err(|err| Error::io(err.to_string()))?
+        == absolute(second).map_err(|err| Error::io(err.to_string()))?
+    {
+        return Ok(true);
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+
+        let identity = |path: &Path| match std::fs::metadata(path) {
+            Ok(info) => Ok(Some((info.dev(), info.ino()))),
+            Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(err) => Err(Error::io(format!("{}: {err}", path.display()))),
+        };
+        let first = identity(first)?;
+        Ok(first.is_some() && first == identity(second)?)
+    }
+    #[cfg(not(unix))]
+    Ok(false)
 }
