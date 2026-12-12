@@ -236,13 +236,19 @@ impl Engine {
             exposure
                 .filter(|(asset, x)| self.exposures[*asset].to_bits() != x.to_bits())
                 .map(|(asset, x)| {
-                    self.cache.update(
-                        &self.model,
-                        self.config.mean,
-                        asset,
-                        self.exposures[asset],
-                        x,
-                    )
+                    let old = self.exposures[asset];
+                    if delta_erases_exposure(old, x) {
+                        let exposures = self.exposures_with_changes([(asset, x)]);
+                        Cache::from_batch(
+                            &self.model,
+                            &exposures,
+                            self.config.mean,
+                            next.portfolio_revision,
+                        )
+                    } else {
+                        self.cache
+                            .update(&self.model, self.config.mean, asset, old, x)
+                    }
                 })
                 .transpose()
         };
@@ -250,10 +256,7 @@ impl Engine {
         if let Some(reason) = staged.reason {
             let mut proposed = self.portfolio.clone();
             proposed.apply(mutation)?;
-            let mut exposures = self.exposures.clone();
-            if let Some((asset, x)) = exposure {
-                exposures[asset] = x;
-            }
+            let exposures = self.exposures_with_changes(exposure);
             self.stage_rebuild(&mut staged, reason, &proposed, &exposures)?;
         }
 
@@ -294,24 +297,29 @@ impl Engine {
             proposed.commit(change);
         }
         positions.retain(|asset, x| self.exposures[*asset].to_bits() != x.to_bits());
-        let changes = positions
-            .iter()
-            .map(|(&asset, &x)| (asset, self.exposures[asset], x));
+        let updates = || positions.iter().map(|(&asset, &x)| (asset, x));
         let cache = if proposed.is_flat() && !self.portfolio.is_flat() {
             Ok(Some(Cache::flat(&self.model, next.portfolio_revision)))
         } else if positions.is_empty() {
             Ok(None)
+        } else if updates().any(|(asset, x)| delta_erases_exposure(self.exposures[asset], x)) {
+            let exposures = self.exposures_with_changes(updates());
+            Cache::from_batch(
+                &self.model,
+                &exposures,
+                self.config.mean,
+                next.portfolio_revision,
+            )
+            .map(Some)
         } else {
+            let changes = updates().map(|(asset, x)| (asset, self.exposures[asset], x));
             self.cache
                 .update_basket(&self.model, self.config.mean, changes)
                 .map(Some)
         };
         let mut staged = StagedCache::new(cache, &next)?;
         if let Some(reason) = staged.reason {
-            let mut exposures = self.exposures.clone();
-            for (&asset, &x) in &positions {
-                exposures[asset] = x;
-            }
+            let exposures = self.exposures_with_changes(updates());
             self.stage_rebuild(&mut staged, reason, &proposed, &exposures)?;
         }
 
@@ -320,6 +328,14 @@ impl Engine {
             self.exposures[asset] = x;
         }
         Ok(self.commit_cache(staged, next))
+    }
+
+    fn exposures_with_changes(&self, changes: impl IntoIterator<Item = (usize, f64)>) -> Vec<f64> {
+        let mut exposures = self.exposures.clone();
+        for (asset, x) in changes {
+            exposures[asset] = x;
+        }
+        exposures
     }
 
     fn stage_rebuild(
@@ -649,6 +665,11 @@ struct Next {
     accepted: usize,
     portfolio_revision: u64,
     scheduled: bool,
+}
+
+fn delta_erases_exposure(old: f64, new: f64) -> bool {
+    // A rounded delta identical to a full close cannot carry a nonzero new exposure.
+    new != 0.0 && new - old == -old
 }
 
 fn validate_observation(values: &[f64], assets: usize) -> Result<()> {

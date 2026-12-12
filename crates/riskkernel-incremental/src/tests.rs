@@ -117,6 +117,41 @@ fn a_closing_basket_and_subsequent_roll_have_exactly_zero_risk() {
     }
 }
 
+#[test]
+fn a_basket_preserves_a_nonzero_exposure_lost_from_its_rounded_delta() {
+    for representation in [Representation::Dense, Representation::Data] {
+        let mut engine = case(representation, ModelUpdate::Static, 0);
+        let model_revision = engine.model().revision();
+        let applied = engine
+            .apply_basket(&[
+                Mutation::Mark {
+                    id: "A".into(),
+                    price: 1e-16,
+                },
+                Mutation::Trade {
+                    id: "C".into(),
+                    quantity: 5.0,
+                    execution: 10.0,
+                    fee: 0.0,
+                },
+            ])
+            .unwrap();
+        assert!(applied.rebuild.is_none());
+        assert_eq!(engine.model().revision(), model_revision);
+        assert_eq!(engine.exposures(), &[1e-15, 0.0, 0.0]);
+        let expected = engine
+            .model()
+            .moments(engine.exposures(), Mean::Estimated)
+            .unwrap();
+        let actual = engine.moments().unwrap();
+        assert!(expected.variance > 0.0);
+        assert_eq!(actual.variance, expected.variance);
+        assert_eq!(actual.mean, expected.mean);
+        assert_eq!(actual.losses, expected.losses);
+        engine.reconcile().unwrap();
+    }
+}
+
 fn portfolio_bits(portfolio: &Portfolio) -> Vec<u64> {
     [
         portfolio.revision,

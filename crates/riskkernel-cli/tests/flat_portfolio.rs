@@ -97,3 +97,35 @@ fn full_close_resets_exposures_and_risk_without_discarding_small_positions() {
         }
     }
 }
+
+#[test]
+fn small_marked_position_has_the_same_risk_before_and_after_refresh() {
+    let scratch = tempfile::tempdir().unwrap();
+    let marked_path = scratch.path().join("marked.csv");
+    let refreshed_path = scratch.path().join("refreshed.csv");
+    let header = FLAT_EVENTS.lines().next().unwrap();
+    let marked = format!(
+        "{header}\n\
+        1,2026-06-30,trade,B,5,10,,,,\n\
+        2,2026-06-30,model_refresh,,,,,,,\n\
+        3,2026-06-30,mark,A,,,,1e-16,,\n"
+    );
+    fs::write(&marked_path, &marked).unwrap();
+    fs::write(
+        &refreshed_path,
+        format!("{marked}4,2026-06-30,model_refresh,,,,,,,\n"),
+    )
+    .unwrap();
+
+    for representation in ["dense", "data", "auto"] {
+        let marked = replay(&marked_path, representation, "gaussian");
+        let refreshed = replay(&refreshed_path, representation, "gaussian");
+        assert_eq!(marked["results"]["checkpoint_count"], 3);
+        assert_eq!(refreshed["results"]["checkpoint_count"], 4);
+        let result = &marked["results"]["final"];
+        assert_eq!(result["exposure"]["dollars"]["gross"], 1e-15);
+        assert!(result["risk"]["volatility"].as_f64().unwrap() > 0.0);
+        assert!(result["risk"]["contributions"].is_object());
+        assert_eq!(result, &refreshed["results"]["final"]);
+    }
+}
