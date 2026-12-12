@@ -5,6 +5,7 @@ type: software
 authors:
   - given-names: "Yoon Sing"
     family-names: "Yap"
-version: "1.0.0"
+version: "1.0.1"
 license: MIT
 repository-code: "https://github.com/Yoonecorn/RiskKernel"
+date-released: 2026-12-12

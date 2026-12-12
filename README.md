@@ -1,6 +1,6 @@
-# RiskKernel 1.0.0
+# RiskKernel 1.0.1
 
-**[Read the scientific manuscript (PDF)](docs/RiskKernel_Manuscript.pdf)** · **[Start with the beginner user manual](docs/user-manual.md)**
+**[Read the scientific manuscript (PDF)](https://github.com/Yoonecorn/RiskKernel/blob/e8ffee3eb098bdd1de23e1b1d2b1643137f6b1f2/docs/RiskKernel_Manuscript.pdf)** · **[Start with the beginner user manual](docs/user-manual.md)**
 
 ## Overview
 
@@ -15,7 +15,7 @@ RiskKernel is a unified framework for one-day portfolio risk and macro stress an
 
 ## Requirements
 
-- **Apple Silicon Mac.** RiskKernel 1.0.0 was qualified on Apple Silicon macOS. The optional Accelerate backend requires macOS 15 or later on Apple Silicon.
+- **Apple Silicon Mac.** RiskKernel 1.0.1 was qualified on Apple Silicon macOS. The optional Accelerate backend requires macOS 15 or later on Apple Silicon.
 - **Apple Command Line Tools and rustup.** The command-line tool builds with Rust **1.98.0**.
 - **CPython 3.12.** The Workbench uses Python’s standard library.
 
@@ -28,7 +28,7 @@ Initial setup uses the network to clone the public repository and fetch the tool
 Open Terminal and paste these commands in order to download and build RiskKernel and check its version.
 
 ```bash
-git clone https://github.com/Yoonecorn/RiskKernel.git
+git clone --branch v1.0.1 --single-branch https://github.com/Yoonecorn/RiskKernel.git
 cd RiskKernel
 export CARGO_TARGET_DIR="$PWD/target"
 rustup run --install 1.98.0 rustc --version
@@ -71,9 +71,13 @@ Profit and loss (P&L) is shown in US dollars. Negative values are losses. The co
 
 Use `--format json` for structured output. [Example inputs and expected results](examples/synthetic-stress/README.md)
 
+## Release history
+
+See the [changelog](CHANGELOG.md) for the corrections in 1.0.1. The source archives include the software, documentation and synthetic examples. The manuscript is available separately in the repository.
+
 ## Scientific Manuscript
 
-The manuscript and its supplementary methods describe the framework and its empirical evaluation. [RiskKernel manuscript (PDF)](docs/RiskKernel_Manuscript.pdf)
+The manuscript and its supplementary methods describe the framework and its empirical evaluation. [RiskKernel manuscript (PDF)](https://github.com/Yoonecorn/RiskKernel/blob/e8ffee3eb098bdd1de23e1b1d2b1643137f6b1f2/docs/RiskKernel_Manuscript.pdf)
 
 ## Documentation
 
@@ -91,4 +95,4 @@ The manuscript’s factor evaluation uses realized moves from the same trading s
 
 ## License
 
-Yoon Sing Yap developed RiskKernel independently. The first-party software and user documentation use the MIT License. The manuscript PDF and third-party market inputs are outside that grant. Public redistribution terms for the manuscript and its empirical material have not been established. Use the citation metadata when citing RiskKernel 1.0.0. [MIT License](LICENSE) · [Third-party components](THIRD_PARTY.md) · [CITATION.cff](CITATION.cff)
+Yoon Sing Yap developed RiskKernel independently. The first-party software and user documentation use the MIT License. The manuscript PDF and third-party market inputs are outside that grant. Public redistribution terms for the manuscript and its empirical material have not been established. Use the citation metadata when citing RiskKernel 1.0.1. [MIT License](LICENSE) · [Third-party components](THIRD_PARTY.md) · [CITATION.cff](CITATION.cff)

@@ -1,0 +1,2 @@
+# Keep the manuscript separate from software release downloads.
+/docs/RiskKernel_Manuscript.pdf export-ignore

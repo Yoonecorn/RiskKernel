@@ -1,6 +1,6 @@
-# RiskKernel 1.0 user manual
+# RiskKernel 1.0.1 user manual
 
-This guide uses RiskKernel 1.0.0 and its bundled fictional examples. Start with installation. The Quick Start takes about five minutes once the software is installed.
+This guide uses RiskKernel 1.0.1 and its bundled fictional examples. Start with installation. The Quick Start takes about five minutes once the software is installed.
 
 - [Install on Apple Silicon macOS](#install-on-apple-silicon-macos)
 - [Five-minute Quick Start](#five-minute-quick-start)
@@ -72,7 +72,7 @@ rustup run 1.98.0 cargo build --offline --release --locked -p riskkernel-cli
 ./target/release/riskkernel --version
 ```
 
-Expect `riskkernel-cli 1.0.0`. The executable is now ready inside the release folder. All examples below call it by that path. Setup may take longer the first time. The commands that analyze files can run offline.
+Expect `riskkernel-cli 1.0.1`. The executable is now ready inside the release folder. All examples below call it by that path. Setup may take longer the first time. The commands that analyze files can run offline.
 
 ## Five-minute Quick Start
 
@@ -338,4 +338,4 @@ Open the printed file path in your text editor. The file contains all five scena
 
 The scope is one-day risk for linear USD stock and ETF holdings, plus fixed-position stress scenarios over specified moves. The stress methods omit rebalancing, transaction and financing costs, liquidity effects, and option behavior. Factor results rely on chosen inputs and a first-order approximation with constant sensitivities. Cash is held fixed in stress. Historical results depend on the chosen window and return basis. Statistical estimates depend on the data and model and can miss extreme losses.
 
-For implementation details see [input and output contracts](input-output.md), [mathematical conventions](math-spec.md), [build and verification](build-and-verify.md), and the [manuscript](RiskKernel_Manuscript.pdf).
+For implementation details see [input and output contracts](input-output.md), [mathematical conventions](math-spec.md), [build and verification](build-and-verify.md), and the [manuscript](https://github.com/Yoonecorn/RiskKernel/blob/e8ffee3eb098bdd1de23e1b1d2b1643137f6b1f2/docs/RiskKernel_Manuscript.pdf).

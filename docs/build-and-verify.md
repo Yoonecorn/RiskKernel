@@ -1,6 +1,6 @@
 # Build and verify RiskKernel
 
-Run these commands from the source root. RiskKernel 1.0.0 pins Rust 1.98.0. The Python validation environment pins CPython 3.12.14 and packages in `uv.lock`. The workbench itself uses only the Python standard library.
+Run these commands from the source root. RiskKernel 1.0.1 pins Rust 1.98.0. The Python validation environment pins CPython 3.12.14 and packages in `uv.lock`. The workbench itself uses only the Python standard library.
 
 ## Set up dependencies
 
@@ -34,7 +34,7 @@ python3.12 -B scripts/check_synthetic_stress.py
 target/release/riskkernel --version
 ```
 
-The test suite includes synthetic numerical, parsing, replay, simulation, and stress checks. The independent Python reference is a validation tool. The installed Rust executable does not need it for normal use. See [the workflow guide](workflows.md) for smoke commands. See the [manuscript PDF](RiskKernel_Manuscript.pdf) for empirical methods and results.
+The test suite includes synthetic numerical, parsing, replay, simulation, and stress checks. The independent Python reference is a validation tool. The installed Rust executable does not need it for normal use. See [the workflow guide](workflows.md) for smoke commands. See the [manuscript PDF](https://github.com/Yoonecorn/RiskKernel/blob/e8ffee3eb098bdd1de23e1b1d2b1643137f6b1f2/docs/RiskKernel_Manuscript.pdf) for empirical methods and results.
 
 The optional synthetic distribution campaign exports seeded samples and compares them with independent analytical distributions. Run `bash scripts/stat_campaign.sh target/stat-campaign.json` after provisioning the locked dependencies. On Apple Silicon, pass `--accelerate` before the output path to validate the Accelerate backend.
 
