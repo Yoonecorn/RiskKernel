@@ -1,6 +1,6 @@
 use super::*;
 use riskkernel_core::{Action, Event};
-use riskkernel_data::{event_reader, read_observations, read_trades};
+use riskkernel_data::{event_reader_from, read_observations_from, read_trades_from};
 use riskkernel_incremental::{Config, Drift, Engine, ModelUpdate};
 
 #[derive(Args)]
@@ -174,8 +174,9 @@ pub(super) fn what_if(
 ) -> Result<Value> {
     let start = Instant::now();
     let path = files.resolve(&files.trades, "trades.csv");
-    let trades = read_trades(&path)?;
-    inputs.push(files.provenance(&path)?);
+    let mut input = files.input(&path)?;
+    let trades = read_trades_from(&mut input)?;
+    inputs.push(json!(input.provenance()));
     let fit = state_fit(&args.fit, &history)?;
     let universe = history.instruments.clone();
     let engine = fit_engine(portfolio, history, &fit, ModelUpdate::Static, 0)?;
@@ -425,18 +426,19 @@ pub(super) fn replay(
     let events_path = files.resolve(&files.events, "events.csv");
     let observations_path = files.resolve(&files.observations, "observations.csv");
     let mut inputs = inputs;
-    inputs.push(files.provenance(&events_path)?);
+    let mut events_input = files.input(&events_path)?;
+    let events_index = inputs.len();
     let observations_exist = observations_path
         .try_exists()
         .map_err(|err| Error::io(err.to_string()))?;
     let observations = if observations_exist || files.observations.is_some() {
-        let values = read_observations(&observations_path, &universe)?;
-        inputs.push(files.provenance(&observations_path)?);
+        let mut input = files.input(&observations_path)?;
+        let values = read_observations_from(&mut input, &universe)?;
+        inputs.push(json!(input.provenance()));
         values
     } else {
         BTreeMap::new()
     };
-    let events = event_reader(events_path, observations)?;
     let config = match args.model_update {
         Update::Static => ModelUpdate::Static,
         Update::Rolling => ModelUpdate::Rolling,
@@ -454,18 +456,22 @@ pub(super) fn replay(
     };
     let command = if reconcile { "reconcile" } else { "replay" };
     if !matches!(mode, Mode::Replay(OutputMode::Jsonl)) {
+        let events = event_reader_from(&mut events_input, observations)?;
         runner
             .run(events, None)
             .map_err(|err| interrupted(&runner.engine, err))?;
+        inputs.insert(events_index, json!(events_input.provenance()));
         return runner.report(command, &universe, &inputs, notes).map(Some);
     }
     if matches!(files.format, Format::Text) {
         return Err(Error::new(2, "JSONL replay requires --format json"));
     }
     let stream = |writer: &mut dyn Write| -> Result<()> {
+        let events = event_reader_from(&mut events_input, observations)?;
         runner
             .run(events, Some(writer))
             .map_err(|err| interrupted(&runner.engine, err))?;
+        inputs.insert(events_index, json!(events_input.provenance()));
         let value = runner.report(command, &universe, &inputs, notes)?;
         let summary = json!({"status": "complete", "summary": value});
         jsonl(writer, &summary)

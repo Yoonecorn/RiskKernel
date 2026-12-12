@@ -73,6 +73,19 @@ pub(crate) struct Cache {
 }
 
 impl Cache {
+    pub(crate) fn flat(model: &Model, portfolio_revision: u64) -> Self {
+        Self {
+            model_revision: model.revision(),
+            portfolio_revision,
+            mean: 0.0,
+            mean_sum: Sum::default(),
+            variance: 0.0,
+            gradient: model.covariance_row(0).map(|row| vec![0.0; row.len()]),
+            losses: Ring::new(vec![0.0; model.observations()]),
+            centered: Ring::new(vec![0.0; model.observations()]),
+        }
+    }
+
     pub(crate) fn from_batch(
         model: &Model,
         exposures: &[f64],

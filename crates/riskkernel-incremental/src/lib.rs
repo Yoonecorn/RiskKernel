@@ -230,18 +230,22 @@ impl Engine {
         let exposure = saved
             .exposure
             .map(|(holding, x)| (self.holding_assets[holding], x));
-        let cache_update = exposure
-            .filter(|(asset, x)| self.exposures[*asset].to_bits() != x.to_bits())
-            .map(|(asset, x)| {
-                self.cache.update(
-                    &self.model,
-                    self.config.mean,
-                    asset,
-                    self.exposures[asset],
-                    x,
-                )
-            })
-            .transpose();
+        let cache_update = if saved.is_flat() && !self.portfolio.is_flat() {
+            Ok(Some(Cache::flat(&self.model, next.portfolio_revision)))
+        } else {
+            exposure
+                .filter(|(asset, x)| self.exposures[*asset].to_bits() != x.to_bits())
+                .map(|(asset, x)| {
+                    self.cache.update(
+                        &self.model,
+                        self.config.mean,
+                        asset,
+                        self.exposures[asset],
+                        x,
+                    )
+                })
+                .transpose()
+        };
         let mut staged = StagedCache::new(cache_update, &next)?;
         if let Some(reason) = staged.reason {
             let mut proposed = self.portfolio.clone();
@@ -293,7 +297,9 @@ impl Engine {
         let changes = positions
             .iter()
             .map(|(&asset, &x)| (asset, self.exposures[asset], x));
-        let cache = if positions.is_empty() {
+        let cache = if proposed.is_flat() && !self.portfolio.is_flat() {
+            Ok(Some(Cache::flat(&self.model, next.portfolio_revision)))
+        } else if positions.is_empty() {
             Ok(None)
         } else {
             self.cache

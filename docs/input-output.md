@@ -38,7 +38,7 @@ The envelope includes command, metadata, results, null_reasons, warnings and opt
 
 ## Command flags
 
-Use `--case` or the corresponding `--portfolio`, `--holdings`, `--returns`, `--prices`, `--market-manifest`, `--events`, `--observations`, and `--trades` file overrides. Relative overrides resolve from the current working directory. `--hash-inputs` includes SHA-256 provenance. `--no-diagnostics` removes wall-clock fields. `--format text` gives a summary. Use JSON with JSONL replay.
+Use `--case` or the corresponding `--portfolio`, `--holdings`, `--returns`, `--prices`, `--market-manifest`, `--events`, `--observations`, and `--trades` file overrides. Relative overrides resolve from the current working directory. Input provenance counts the bytes read by each parser. `--hash-inputs` also records their SHA-256 digests, including for streamed inputs. JSONL replay reports input provenance in its completion summary. `--no-diagnostics` removes wall-clock fields. `--format text` gives a summary. Use JSON with JSONL replay.
 
 Named outputs and loss exports must be distinct from the inputs used by the command. `--force` permits replacing an existing output. Input paths and aliases remain protected.
 

@@ -1,7 +1,10 @@
 #![forbid(unsafe_code)]
 
+mod input;
 mod strict_csv;
 
+use input::open;
+pub use input::{Input, Provenance};
 use strict_csv::StrictCsv;
 
 use riskkernel_core::{Action, Date, Error, Event, Holding, Mutation, Portfolio, Result};
@@ -12,8 +15,7 @@ use serde::{
 use std::{
     collections::{BTreeMap, BTreeSet},
     fmt,
-    fs::File,
-    io::{self, BufRead, BufReader},
+    io::{self, BufRead, BufReader, Read},
     marker::PhantomData,
     path::{Path, PathBuf},
 };
@@ -121,12 +123,9 @@ struct Manifest {
     _calendar: Option<String>,
 }
 
-fn open(path: &Path) -> Result<File> {
-    File::open(path).map_err(|err| Error::io(format!("{}: {err}", path.display())))
-}
-
-fn read_json<T: DeserializeOwned>(path: &Path) -> Result<T> {
-    serde_json::from_reader(open(path)?)
+fn read_json<T: DeserializeOwned>(input: &mut Input<'_>) -> Result<T> {
+    let path = input.path;
+    serde_json::from_reader(BufReader::new(input.reader()?))
         .map_err(|err| Error::input(format!("{}: {err}", path.display())))
 }
 
@@ -141,12 +140,13 @@ fn csv_error(path: &Path, err: csv::Error) -> Error {
     }
 }
 
-fn csv_reader(
+fn csv_reader<R: Read>(
     path: &Path,
+    source: R,
     required: &[&str],
     optional: &[&str],
-) -> Result<csv::Reader<StrictCsv<BufReader<File>>>> {
-    let mut input = BufReader::new(open(path)?);
+) -> Result<csv::Reader<StrictCsv<BufReader<R>>>> {
+    let mut input = BufReader::new(source);
     if input
         .fill_buf()
         .map_err(|err| Error::io(format!("{}: {err}", path.display())))?
@@ -177,21 +177,33 @@ fn csv_reader(
 }
 
 pub fn read_portfolio(portfolio: &Path, holdings: &Path) -> Result<Portfolio> {
-    let spec: PortfolioInput = read_json(portfolio)?;
+    read_portfolio_from(
+        &mut Input::new(portfolio, false),
+        &mut Input::new(holdings, false),
+    )
+}
+
+pub fn read_portfolio_from(
+    portfolio: &mut Input<'_>,
+    holdings: &mut Input<'_>,
+) -> Result<Portfolio> {
+    let JsonObject(spec): JsonObject<PortfolioInput> = read_json(portfolio)?;
     if spec.schema_version != "1" || spec.base_currency != "USD" {
         return Err(Error::input(
             "portfolio requires schema_version \"1\" and currency USD",
         ));
     }
+    let path = holdings.path;
     let mut reader = csv_reader(
-        holdings,
+        path,
+        holdings.reader()?,
         &["instrument_id", "quantity", "mark_price"],
         &["ticker", "sector"],
     )?;
     let positions = reader
         .deserialize::<HoldingInput>()
         .map(|row| {
-            let row = row.map_err(|err| csv_error(holdings, err))?;
+            let row = row.map_err(|err| csv_error(path, err))?;
             Ok(Holding {
                 id: row.instrument_id,
                 ticker: row.ticker,
@@ -205,8 +217,16 @@ pub fn read_portfolio(portfolio: &Path, holdings: &Path) -> Result<Portfolio> {
 }
 
 pub fn read_stress_scenario(path: &Path) -> Result<StressScenario> {
-    let bytes =
-        std::fs::read(path).map_err(|err| Error::io(format!("{}: {err}", path.display())))?;
+    read_stress_scenario_from(&mut Input::new(path, false))
+}
+
+pub fn read_stress_scenario_from(input: &mut Input<'_>) -> Result<StressScenario> {
+    let path = input.path;
+    let mut bytes = Vec::new();
+    input
+        .reader()?
+        .read_to_end(&mut bytes)
+        .map_err(|err| Error::io(format!("{}: {err}", path.display())))?;
     let JsonObject(spec): JsonObject<ScenarioInput> = serde_json::from_slice(&bytes)
         .map_err(|err| Error::input(format!("{}: {err}", path.display())))?;
     let invalid = |message: &str| Error::input(format!("{}: {message}", path.display()));
@@ -242,9 +262,15 @@ pub fn read_stress_scenario(path: &Path) -> Result<StressScenario> {
     })
 }
 
-fn aligned(path: &Path, prices: bool) -> Result<History> {
+fn aligned(input: &mut Input<'_>, prices: bool) -> Result<History> {
+    let path = input.path;
     let column = if prices { "adjusted_price" } else { "return" };
-    let mut reader = csv_reader(path, &["date", "instrument_id", column], &[])?;
+    let mut reader = csv_reader(
+        path,
+        input.reader()?,
+        &["date", "instrument_id", column],
+        &[],
+    )?;
     let mut header_indices = [0; 3];
     for (index, header) in reader
         .headers()
@@ -343,7 +369,21 @@ pub fn read_history(
     manifest: &Path,
     portfolio: &Portfolio,
 ) -> Result<History> {
-    let spec: Manifest = read_json(manifest)?;
+    read_history_from(
+        &mut Input::new(path, false),
+        prices,
+        &mut Input::new(manifest, false),
+        portfolio,
+    )
+}
+
+pub fn read_history_from(
+    history: &mut Input<'_>,
+    prices: bool,
+    manifest: &mut Input<'_>,
+    portfolio: &Portfolio,
+) -> Result<History> {
+    let JsonObject(spec): JsonObject<Manifest> = read_json(manifest)?;
     let manifest_date = Date::parse(&spec.as_of)?;
     if spec.schema_version != "1"
         || spec.return_convention != "simple"
@@ -353,7 +393,7 @@ pub fn read_history(
             "market manifest requires schema_version \"1\", simple returns and a source",
         ));
     }
-    let mut history = aligned(path, prices)?;
+    let mut history = aligned(history, prices)?;
     if history.rows.len() < 2 {
         return Err(Error::numerical(
             "sample covariance needs at least two observations",
@@ -385,7 +425,14 @@ pub fn read_history(
 }
 
 pub fn read_observations(path: &Path, universe: &[String]) -> Result<BTreeMap<Date, Vec<f64>>> {
-    let history = aligned(path, false)?;
+    read_observations_from(&mut Input::new(path, false), universe)
+}
+
+pub fn read_observations_from(
+    input: &mut Input<'_>,
+    universe: &[String],
+) -> Result<BTreeMap<Date, Vec<f64>>> {
+    let history = aligned(input, false)?;
     if history.instruments != universe {
         return Err(Error::input(
             "observation instruments differ from the fitted universe",
@@ -404,8 +451,14 @@ struct TradeRow {
 }
 
 pub fn read_trades(path: &Path) -> Result<Vec<Mutation>> {
+    read_trades_from(&mut Input::new(path, false))
+}
+
+pub fn read_trades_from(input: &mut Input<'_>) -> Result<Vec<Mutation>> {
+    let path = input.path;
     let mut reader = csv_reader(
         path,
+        input.reader()?,
         &[
             "sequence",
             "instrument_id",
@@ -532,7 +585,24 @@ pub fn event_reader(
     path: PathBuf,
     observations: BTreeMap<Date, Vec<f64>>,
 ) -> Result<impl Iterator<Item = Result<Event>>> {
-    let reader = csv_reader(&path, &EVENT_HEADERS, &[])?;
+    let file = open(&path)?;
+    decode_events(path, file, observations)
+}
+
+pub fn event_reader_from<'a, 'p>(
+    input: &'a mut Input<'p>,
+    observations: BTreeMap<Date, Vec<f64>>,
+) -> Result<impl Iterator<Item = Result<Event>> + use<'a, 'p>> {
+    let path = input.path.to_owned();
+    decode_events(path, input.reader()?, observations)
+}
+
+fn decode_events(
+    path: PathBuf,
+    source: impl Read,
+    observations: BTreeMap<Date, Vec<f64>>,
+) -> Result<impl Iterator<Item = Result<Event>>> {
+    let reader = csv_reader(&path, source, &EVENT_HEADERS, &[])?;
     Ok(reader.into_deserialize::<EventRow>().map(move |row| {
         row.map_err(|err| csv_error(&path, err))?
             .parse(&observations)

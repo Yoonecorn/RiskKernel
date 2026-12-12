@@ -13,3 +13,4 @@ riskkernel-core = { path = "../riskkernel-core" }
 serde.workspace = true
 serde_json.workspace = true
 csv.workspace = true
+sha2.workspace = true

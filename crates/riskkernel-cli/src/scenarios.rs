@@ -158,7 +158,7 @@ pub(super) fn execute(
                     ));
                 }
                 let nav = portfolio.nav();
-                let cash_only = portfolio.exposure().gross == 0.0;
+                let cash_only = portfolio.is_flat();
                 let mut value = json!(tail);
                 value["confidence"] = json!(level.label);
                 value["var_nav_fraction"] = json!(if cash_only {

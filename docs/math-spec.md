@@ -6,7 +6,7 @@ P0 measures one-day USD risk of a linear long/short equities and ETF portfolio. 
 
 Signed dollar exposure is xᵢ = qᵢpᵢ. Long is Σ max(xᵢ,0), short is Σ max(−xᵢ,0), gross is long + short, net is the compensated signed sum mathematically equal to long − short. NAV is cash + net. For fractions, divide by current positive NAV. If import supplies cash, reject a NAV difference above max(0.005 USD, 1e−10(|cash|+gross)). Infer omitted cash from the supplied NAV minus net. Import NAV must be positive.
 
-A trade changes quantity by Δq and cash by −Δq·p_exec − fee, leaving the mark unchanged. A mark changes the price only. Cash flows change cash only. Sum the cash ledger with Neumaier compensation. Exact reference accounting uses Decimal from input strings. If a later NAV is nonpositive, keep the event and report dollar measures while NAV-normalized values become null. Cash is riskless. Portfolio-level risk ratios for the cash-only case are undefined.
+A trade changes quantity by Δq and cash by −Δq·p_exec − fee, leaving the mark unchanged. A mark changes the price only. Cash flows change cash only. Sum the cash ledger with Neumaier compensation. Exact reference accounting uses Decimal from input strings. If a later NAV is nonpositive, keep the event and report dollar measures while NAV-normalized values become null. When every position quantity is zero, exposures and dollar risk are zero, NAV equals cash, and portfolio-level risk ratios and risk contributions are undefined.
 
 ## Sample model
 

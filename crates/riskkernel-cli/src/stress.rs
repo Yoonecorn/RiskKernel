@@ -1,6 +1,6 @@
 use super::*;
 use riskkernel_core::Sum;
-use riskkernel_data::read_stress_scenario;
+use riskkernel_data::read_stress_scenario_from;
 
 pub(super) fn execute(
     files: &Files,
@@ -9,8 +9,9 @@ pub(super) fn execute(
     path: &Path,
     start: Instant,
 ) -> Result<Value> {
-    let scenario = read_stress_scenario(path)?;
-    inputs.push(files.provenance(path)?);
+    let mut input = files.input(path)?;
+    let scenario = read_stress_scenario_from(&mut input)?;
+    inputs.push(json!(input.provenance()));
     let load = milliseconds(start);
     let calc = Instant::now();
     for id in scenario.shocks.keys() {

@@ -253,6 +253,7 @@ pub struct Portfolio {
     pub revision: u64,
     pub cash_inferred: bool,
     holdings: Vec<Holding>,
+    open_positions: usize,
     cash: Sum,
     long: Sum,
     short: Sum,
@@ -264,10 +265,17 @@ pub struct Change {
     revision: u64,
     pub exposure: Option<(usize, f64)>,
     position: Option<(usize, f64, f64)>,
+    open_positions: usize,
     cash: Sum,
     long: Sum,
     short: Sum,
     net: Sum,
+}
+
+impl Change {
+    pub fn is_flat(&self) -> bool {
+        self.open_positions == 0
+    }
 }
 
 impl Portfolio {
@@ -282,6 +290,7 @@ impl Portfolio {
         let mut long = Sum::default();
         let mut short = Sum::default();
         let mut net = Sum::default();
+        let mut open_positions = 0;
         for (i, row) in holdings.iter().enumerate() {
             if row.id.trim().is_empty() || (i > 0 && holdings[i - 1].id == row.id) {
                 return Err(Error::input(format!(
@@ -292,6 +301,7 @@ impl Portfolio {
             numeric(row.quantity, "quantity")?;
             positive(row.mark, "mark price")?;
             let x = Error::finite(row.quantity * row.mark, "dollar exposure")?;
+            open_positions += usize::from(row.quantity != 0.0);
             long.add(x.max(0.0));
             short.add((-x).max(0.0));
             net.add(x);
@@ -319,6 +329,7 @@ impl Portfolio {
             revision: 0,
             cash_inferred,
             holdings,
+            open_positions,
             cash,
             long,
             short,
@@ -330,6 +341,10 @@ impl Portfolio {
 
     pub fn holdings(&self) -> &[Holding] {
         &self.holdings
+    }
+
+    pub fn is_flat(&self) -> bool {
+        self.open_positions == 0
     }
 
     pub fn exposure(&self) -> Exposure {
@@ -402,14 +417,26 @@ impl Portfolio {
         let mut long = self.long;
         let mut short = self.short;
         let mut net = self.net;
+        let mut open_positions = self.open_positions;
         let exposure = if let Some((i, quantity, mark)) = position {
             let old = &self.holdings[i];
             let x_old = old.quantity * old.mark;
             let x = Error::finite(quantity * mark, "updated dollar exposure")?;
-            long.add(x.max(0.0) - x_old.max(0.0));
-            short.add((-x).max(0.0) - (-x_old).max(0.0));
-            net.add(-x_old);
-            net.add(x);
+            open_positions =
+                open_positions - usize::from(old.quantity != 0.0) + usize::from(quantity != 0.0);
+            if open_positions == 0 {
+                long = Sum::default();
+                short = Sum::default();
+                net = Sum::default();
+            } else if x != x_old {
+                // Rounding a delta before compensation can discard the smaller exposure.
+                long.add(-x_old.max(0.0));
+                long.add(x.max(0.0));
+                short.add(-(-x_old).max(0.0));
+                short.add((-x).max(0.0));
+                net.add(-x_old);
+                net.add(x);
+            }
             Some((i, x))
         } else {
             None
@@ -422,6 +449,7 @@ impl Portfolio {
             revision,
             exposure,
             position,
+            open_positions,
             cash,
             long,
             short,
@@ -442,6 +470,7 @@ impl Portfolio {
             self.holdings[i].mark = mark;
         }
         self.revision = change.revision;
+        self.open_positions = change.open_positions;
         self.cash = change.cash;
         self.long = change.long;
         self.short = change.short;
@@ -549,5 +578,26 @@ mod tests {
         assert!(p.apply(&Mutation::CashFlow(f64::NAN)).is_err());
         assert_eq!(p, saved);
         assert_eq!(p.ledger_bits(), saved.ledger_bits());
+    }
+
+    #[test]
+    fn marking_a_position_to_a_small_value_preserves_its_exposure() {
+        let date = Date::parse("2026-01-01").unwrap();
+        let holding = Holding {
+            id: "a".into(),
+            quantity: 1.0,
+            mark: 1e15,
+            ticker: None,
+            sector: None,
+        };
+        let mut p = Portfolio::new(date, 1e15 + 100.0, Some(100.0), vec![holding]).unwrap();
+        p.apply(&Mutation::Mark {
+            id: "a".into(),
+            price: 0.11,
+        })
+        .unwrap();
+        assert_eq!(p.exposure(), Exposure::new(0.11, 0.0).unwrap());
+        assert_eq!(p.nav(), 100.11);
+        assert!(!p.is_flat());
     }
 }

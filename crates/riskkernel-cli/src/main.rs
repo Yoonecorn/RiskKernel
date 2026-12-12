@@ -7,16 +7,14 @@ mod stress;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use riskkernel_core::{Error, Portfolio, Result};
-use riskkernel_data::{History, Warning, read_history, read_portfolio};
+use riskkernel_data::{History, Input, Warning, read_history_from, read_portfolio_from};
 use riskkernel_models::{
     Confidence, GaussianCoefficients, Mean, Model, Moments, Representation, contributions,
     empirical,
 };
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{
     collections::BTreeMap,
-    fs::File,
     io::{self, BufWriter, Write},
     path::{Path, PathBuf},
     process::ExitCode,
@@ -237,7 +235,7 @@ impl Files {
         }
     }
 
-    fn provenance(&self, path: &Path) -> Result<Value> {
+    fn input<'a>(&self, path: &'a Path) -> Result<Input<'a>> {
         if let Some(output) = &self.output
             && scenarios::same_destination(path, output)?
         {
@@ -246,19 +244,7 @@ impl Files {
                 path.display()
             )));
         }
-        let mut file =
-            File::open(path).map_err(|err| Error::io(format!("{}: {err}", path.display())))?;
-        let bytes = file
-            .metadata()
-            .map_err(|err| Error::io(err.to_string()))?
-            .len();
-        let mut item = json!({"path": path, "bytes": bytes});
-        if self.hash_inputs {
-            let mut hasher = Sha256::new();
-            io::copy(&mut file, &mut hasher).map_err(|err| Error::io(err.to_string()))?;
-            item["sha256"] = json!(format!("{:x}", hasher.finalize()));
-        }
-        Ok(item)
+        Ok(Input::new(path, self.hash_inputs))
     }
 }
 
@@ -337,7 +323,7 @@ fn risk(
         volatility * fit.annualization.sqrt(),
         "annualized dollar volatility",
     )?;
-    let cash_only = portfolio.exposure().gross == 0.0;
+    let cash_only = portfolio.is_flat();
     let normalized = |value| {
         if cash_only {
             Ok(None)
@@ -459,11 +445,13 @@ fn milliseconds(start: Instant) -> f64 {
 }
 
 fn load_market(files: &Files, portfolio: &Portfolio, inputs: &mut Vec<Value>) -> Result<History> {
-    let (history, prices) = files.history()?;
-    let manifest = files.resolve(&files.market_manifest, "market_manifest.json");
-    let data = read_history(&history, prices, &manifest, portfolio)?;
-    inputs.push(files.provenance(&manifest)?);
-    inputs.push(files.provenance(&history)?);
+    let (history_path, prices) = files.history()?;
+    let manifest_path = files.resolve(&files.market_manifest, "market_manifest.json");
+    let mut manifest = files.input(&manifest_path)?;
+    let mut history = files.input(&history_path)?;
+    let data = read_history_from(&mut history, prices, &mut manifest, portfolio)?;
+    inputs.push(json!(manifest.provenance()));
+    inputs.push(json!(history.provenance()));
     Ok(data)
 }
 
@@ -472,10 +460,12 @@ fn execute(cli: &Cli) -> Result<Option<Value>> {
     let files = &cli.files;
     let holdings_path = files.holdings();
     let portfolio_path = files.portfolio();
-    let portfolio = read_portfolio(&portfolio_path, &holdings_path)?;
+    let mut portfolio_input = files.input(&portfolio_path)?;
+    let mut holdings = files.input(&holdings_path)?;
+    let portfolio = read_portfolio_from(&mut portfolio_input, &mut holdings)?;
     let mut inputs = vec![
-        files.provenance(&portfolio_path)?,
-        files.provenance(&holdings_path)?,
+        json!(portfolio_input.provenance()),
+        json!(holdings.provenance()),
     ];
     if let Command::Stress { scenario } = &cli.command {
         return stress::execute(files, &portfolio, inputs, scenario, start).map(Some);

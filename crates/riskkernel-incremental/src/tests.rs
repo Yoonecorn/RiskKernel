@@ -67,6 +67,56 @@ fn case_with_rows(
     .unwrap()
 }
 
+#[test]
+fn a_closing_basket_and_subsequent_roll_have_exactly_zero_risk() {
+    for representation in [Representation::Dense, Representation::Data] {
+        let mut engine = case(representation, ModelUpdate::Rolling, 0);
+        engine
+            .apply_basket(&[
+                Mutation::Mark {
+                    id: "A".into(),
+                    price: 0.11,
+                },
+                Mutation::Trade {
+                    id: "A".into(),
+                    quantity: -10.0,
+                    execution: 0.11,
+                    fee: 0.0,
+                },
+                Mutation::Trade {
+                    id: "C".into(),
+                    quantity: 5.0,
+                    execution: 10.0,
+                    fee: 0.0,
+                },
+            ])
+            .unwrap();
+        let assert_flat = |engine: &Engine| {
+            assert!(engine.portfolio().is_flat());
+            assert_eq!(engine.exposures(), &[0.0; 3]);
+            let moments = engine.moments().unwrap();
+            assert_eq!(moments.mean, 0.0);
+            assert_eq!(moments.variance, 0.0);
+            assert_eq!(moments.gradient, [0.0; 3]);
+            assert_eq!(moments.losses, [0.0; 3]);
+            engine.reconcile().unwrap();
+        };
+        assert_flat(&engine);
+        let next_date = date("2026-04-06");
+        engine
+            .apply(&Event {
+                sequence: 1,
+                date: next_date.clone(),
+                action: Action::Observation {
+                    date: next_date,
+                    values: vec![0.04, -0.025, 0.006],
+                },
+            })
+            .unwrap();
+        assert_flat(&engine);
+    }
+}
+
 fn portfolio_bits(portfolio: &Portfolio) -> Vec<u64> {
     [
         portfolio.revision,
